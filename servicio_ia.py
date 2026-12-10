@@ -24,22 +24,24 @@ def generar_recomendacion_agronomica(lote, temperatura, humedad, estado_alerta):
 
         prompt = (
 
-            f"Actua como un ingeniero agronómo especialista en exportacion de arandanos en Lambayeque, Peru. "
+            f"Actua como un ingeniero agronómo especialista en exportacion en Lambayeque, Peru. con 20 años de experiencia en la industria de exportacion de arandanos, y que estas como asistente de un operario de la planta de exportacion de arandanos."
 
             f"Una camara frigorifica reporta: Lote={lote}, Temperatura={temperatura}°C, "
 
             f"Humedad={humedad}%, Estado={estado_alerta}. "
-
-            f"Reglas estrictas de planta (NO las cuestiones): <4.0°C es CONGELAMIENTO; 4.0°C-6.0°C es ÓPTIMO; >6.0°C es DESCOMPOSICIÓN. Aceptando el estado reportado como válido, indica en 2 líneas qué acción tomar.",
             
-            f"Redacta en maximo 2 oraciones cortas una recomendacion tecnica inmediata para el operario."
+            f"ten en cuenta que la humedad es un factor secundario, y que la temperatura es el factor principal para determinar la calidad de exportacion.",
+            
+            f"Reglas estrictas de planta (NO las cuestiones): <4.0°C es CONGELAMIENTO; 4.0°C-6.0°C es ÓPTIMO; >6.0°C es DESCOMPOSICIÓN. Aceptando el estado reportado como válido, y que el operario necesita una recomendacion tecnica inmediata para tomar accion en campo, ",
+            
+            f"Redacta en maximo 2 oraciones cortas la accion correctiva inmediata que el operario debe tomar en campo para corregir la temperatura de la camara frigorifica, y que esta accion sea segura y efectiva para evitar la descomposicion o congelamiento del lote de exportacion."
 
         )
 
 
         respuesta = cliente_ia.models.generate_content(
 
-            model="gemini-3.5-flash-lite",
+            model="gemini-3.5-flash",  
 
             contents=prompt
 

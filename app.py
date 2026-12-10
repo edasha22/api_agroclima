@@ -10,6 +10,8 @@ from modelo_sensor import LecturaSensor
 
 from servicio_ia import generar_recomendacion_agronomica
 
+from blockchain_agro import CadenaTrazabilidad
+
 
 load_dotenv()
 
@@ -22,6 +24,8 @@ CORS(servidor_web)
 
 
 historial_lecturas = []
+
+cadena_trazabilidad = CadenaTrazabilidad()
 
 
 @servidor_web.route('/', methods=['GET'])
@@ -87,12 +91,19 @@ def registrar_telemetria():
         resultado_sensor["recomendacion_ia"] = consejo_ia
 
 
+        # Registro inmutable en Blockchain (usando una copia para no alterar el hash)
+
+        bloque = cadena_trazabilidad.registrar_bloque(resultado_sensor.copy())
+
+        resultado_sensor["hash_bloque"] = bloque.hash_actual
+
+
         historial_lecturas.append(resultado_sensor)
 
 
         return jsonify({
 
-            "mensaje": "Lectura procesada con Inteligencia Artificial",
+            "mensaje": "Lectura procesada con IA y sellada en Blockchain",
 
             "datos_guardados": resultado_sensor
 
@@ -102,6 +113,45 @@ def registrar_telemetria():
     except (ValueError, TypeError):
 
         return jsonify({"error": "Valores numericos invalidos"}), 400
+
+
+@servidor_web.route('/auditoria', methods=['GET'])
+
+def auditar_blockchain():
+
+    es_valida, detalle = cadena_trazabilidad.verificar_integridad()
+
+    bloques_exportados = [
+
+        {
+
+            "indice": b.indice,
+
+            "timestamp": b.marca_tiempo,
+
+            "hash_anterior": b.hash_anterior,
+
+            "hash_actual": b.hash_actual,
+
+            "datos": b.datos_lectura
+
+        }
+
+        for b in cadena_trazabilidad.cadena
+
+    ]
+
+    return jsonify({
+
+        "integridad_verificada": es_valida,
+
+        "estado_auditoria": detalle,
+
+        "total_bloques": len(bloques_exportados),
+
+        "blockchain": bloques_exportados
+
+    }), 200
 
 
 if __name__ == '__main__':
